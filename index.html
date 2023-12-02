@@ -1,11 +1,130 @@
+<!DOCTYPE html>
 <html>
-  <head>
-    <title>Project 3</title>
+<head>
+    <title>Seed vs Performance Scatter Plot</title>
     <script src="https://d3js.org/d3.v7.min.js"></script>
-  </head>
+    <style>
+        /* Add your custom styles here */
+        .axis-label {
+            font-size: 12px;
+        }
+        .regression-line {
+            stroke: red;
+            stroke-width: 2;
+        }
+    </style>
+</head>
+<body>
+    <div id="scatterplot"></div>
 
-  <body>
-    
-  </body>
+    <script>
+        
+        const selectedYear = 2010;  // Replace with your desired year
 
+        // Define dimensions and margins for the graph
+        const margin = { top: 20, right: 20, bottom: 30, left: 50 },
+              width = 600 - margin.left - margin.right,
+              height = 400 - margin.top - margin.bottom;
+
+        // Append the svg object to the body of the page
+        const svg = d3.select("#scatterplot")
+                      .append("svg")
+                      .attr("width", width + margin.left + margin.right)
+                      .attr("height", height + margin.top + margin.bottom)
+                      .append("g")
+                      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+        // Function to calculate linear regression coefficients
+        function linearRegression(data) {
+            const n = data.length;
+            const sumX = data.reduce((acc, val) => acc + val.seed, 0);
+            const sumY = data.reduce((acc, val) => acc + val.score, 0);
+            const sumXx = data.reduce((acc, val) => acc + val.seed * val.seed, 0);
+            const sumXy = data.reduce((acc, val) => acc + val.seed * val.score, 0);
+
+            const slope = (n * sumXy - sumX * sumY) / (n * sumXx - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+
+            return { slope, intercept };
+        }
+
+        // Async function to load and process the data
+        async function loadData() {
+            try {
+                const data = await d3.csv("marchmadnessprocessed.csv");
+
+                // Filter and process data for the selected year
+                let filteredData = data.filter(d => d.Year == selectedYear)
+                                       .map(d => ({
+                                           seed: +d.Seed1,
+                                           score: +d.Score1
+                                       }))
+                                       .concat(data.filter(d => d.Year == selectedYear)
+                                       .map(d => ({
+                                           seed: +d.Seed2,
+                                           score: +d.Score2
+                                       })));
+
+                // Calculate regression coefficients
+                const reg = linearRegression(filteredData);
+
+                // Add X axis
+                const x = d3.scaleLinear()
+                            .domain([1, 16])
+                            .range([0, width]);
+                svg.append("g")
+                   .attr("transform", `translate(0, ${height})`)
+                   .call(d3.axisBottom(x).ticks(16));
+
+                // Add Y axis
+                const y = d3.scaleLinear()
+                            .domain([0, d3.max(filteredData, d => d.score)])
+                            .range([height, 0]);
+                svg.append("g")
+                   .call(d3.axisLeft(y));
+
+                // Add dots
+                svg.append('g')
+                   .selectAll("dot")
+                   .data(filteredData)
+                   .enter()
+                   .append("circle")
+                     .attr("cx", d => x(d.seed))
+                     .attr("cy", d => y(d.score))
+                     .attr("r", 5)
+                     .style("fill", "#69b3a2");
+
+                // Add axis labels
+                svg.append("text")
+                   .attr("text-anchor", "middle")
+                   .attr("x", width / 2)
+                   .attr("y", height + margin.bottom - 5)
+                   .text("Seed")
+                   .attr("class", "axis-label");
+
+                svg.append("text")
+                   .attr("text-anchor", "middle")
+                   .attr("transform", "rotate(-90)")
+                   .attr("y", -margin.left + 20)
+                   .attr("x", -(height / 2))
+                   .text("Score")
+                   .attr("class", "axis-label");
+
+                // Add linear regression line
+                svg.append("line")
+                   .attr("class", "regression-line")
+                   .attr("x1", x(1))
+                   .attr("y1", y(reg.slope * 1 + reg.intercept))
+                   .attr("x2", x(16))
+                   .attr("y2", y(reg.slope * 16 + reg.intercept));
+
+            } catch (error) {
+                console.error("Error loading the data: ", error);
+            }
+        }
+
+        // Call the function to load data
+        loadData();
+    </script>
+</body>
 </html>
