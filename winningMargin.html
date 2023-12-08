@@ -113,7 +113,6 @@
             .attr("x", width / 2)
             .attr("y", -margin.top / 2)
             .attr("text-anchor", "middle")
-            .attr("class", "label")
             .style("font-size", "18px")
             .text("Winning Margin and Rounds" + selectedYear + ")");
             
@@ -122,7 +121,6 @@
             .attr("x", width / 2)
             .attr("y", height + margin.bottom - 10)
             .attr("text-anchor", "middle")
-            .attr("class", "label")
             .text("Round");
 
         svg.append("text")
@@ -130,7 +128,6 @@
             .attr("x", -height / 2)
             .attr("y", -margin.left + 15)
             .attr("text-anchor", "middle")
-            .attr("class", "label")
             .text("Winning Margin");
 
     });
