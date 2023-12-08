@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Heatmap with Year and Round Filters</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        .tooltip {
+            background-color: white;
+            border: solid 2px;
+            border-radius: 5px;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="filters">
+        <h3>Select Year(s):</h3>
+        <div id="yearFilters"></div>
+
+        <h3>Select Round(s):</h3>
+        <div id="roundFilters"></div>
+    </div>
+
+    <div id="heatmap"></div>
+
+    <script>
+        async function createHeatMap() {
+            d3.select("#heatmap").html("");
+
+            try {
+                let data = await d3.csv("marchmadnessprocessed.csv");
+                const selectedYears = Array.from(document.querySelectorAll(".year-checkbox:checked"), checkbox => checkbox.value);
+                const selectedRounds = Array.from(document.querySelectorAll(".round-checkbox:checked"), checkbox => checkbox.value);
+
+                // Filter data by selected years and rounds
+                data = data.filter(d => selectedYears.includes(d.Year) && selectedRounds.includes(d.Round));
+
+                // Initialize a dictionary to count upsets
+                const upsetCounts = {};
+
+                data.forEach(d => {
+                    const seed1 = +d.Seed1;
+                    const seed2 = +d.Seed2;
+                    const isUpset = d.Upset === "True";
+
+                    // Sort seeds to create a consistent key
+                    const sortedSeeds = [seed1, seed2].sort((a, b) => a - b);
+                    const key = sortedSeeds.join("-");
+
+                    if (isUpset) {
+                        upsetCounts[key] = (upsetCounts[key] || 0) + 1;
+                    }
+                });
+
+                const margin = { top: 30, right: 30, bottom: 30, left: 40 },
+                      width = 850 - margin.left - margin.right,
+                      height = 850 - margin.top - margin.bottom;
+
+                      const svg = d3.select("#heatmap").append("svg")
+              .attr("width", width + margin.left + margin.right)
+              .attr("height", height + margin.top + margin.bottom)
+              .append("g")
+              .attr("transform", `translate(${margin.left},${margin.top})`);
+
+const myGroups = Array.from(new Set(data.map(d => `${d.Seed1}`)))
+                      .sort((a, b) => a - b); // Sorting for x-axis (Low to High)
+const myVars = Array.from(new Set(data.map(d => `${d.Seed2}`)))
+                    .sort((a, b) => b - a); // Sorting for y-axis (High to Low)
+
+const x = d3.scaleBand().range([0, width]).domain(myGroups).padding(0.05);
+svg.append("g").attr("transform", `translate(0, ${height})`).call(d3.axisBottom(x));
+
+const y = d3.scaleBand().range([height, 0]).domain(myVars).padding(0.05);
+svg.append("g").call(d3.axisLeft(y));
+
+                const maxUpsets = Math.max(...Object.values(upsetCounts));
+                const myColor = d3.scaleSequential().interpolator(d3.interpolateInferno).domain([0, maxUpsets]);
+
+                const tooltip = d3.select("#heatmap").append("div").style("opacity", 0).attr("class", "tooltip");
+
+                const mouseover = function(event, d) {
+                    tooltip.style("opacity", 1);
+                };
+                const mousemove = function(event, d) {
+                    const seeds = d.key.split("-");
+                    const upsets = upsetCounts[d.key] || 0;
+                    tooltip.html("Seed1: " + seeds[0] + "<br>Seed2: " + seeds[1] + "<br>Upsets: " + upsets)
+                           .style("left", (event.x / 2) + "px")
+                           .style("top", (event.y / 2 - 28) + "px");
+                };
+                const mouseleave = function(event, d) {
+                    tooltip.style("opacity", 0);
+                };
+
+                // Create combined heatmap data
+                const heatmapData = Object.keys(upsetCounts).map(key => {
+                    const [seed1, seed2] = key.split("-");
+                    return { key: key, seed1: seed1, seed2: seed2, upsets: upsetCounts[key] };
+                });
+
+                svg.selectAll().data(heatmapData, function(d) { return d.key; })
+                   .join("rect")
+                   .attr("x", function(d) { return x(d.seed1) })
+                   .attr("y", function(d) { return y(d.seed2) })
+                   .attr("rx", 4)
+                   .attr("ry", 4)
+                   .attr("width", x.bandwidth())
+                   .attr("height", y.bandwidth())
+                   .style("fill", function(d) { return myColor(d.upsets) })
+                   .style("stroke-width", 4)
+                   .style("stroke", "none")
+                   .style("opacity", 0.8)
+                   .on("mouseover", mouseover)
+                   .on("mousemove", mousemove)
+                   .on("mouseleave", mouseleave);
+            } catch (error) {
+                console.error("Error loading the data: ", error);
+            }
+        }
+
+        async function populateYearAndRoundCheckboxes() {
+            try {
+                const data = await d3.csv("marchmadnessprocessed.csv");
+                const years = Array.from(new Set(data.map(d => d.Year))).sort();
+                const rounds = Array.from(new Set(data.map(d => d.Round))).sort();
+
+                const yearFilters = document.getElementById("yearFilters");
+                years.forEach(year => {
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.className = "year-checkbox";
+                    checkbox.value = year;
+                    checkbox.onclick = createHeatMap;
+
+                    const label = document.createElement("label");
+                    label.innerText = year;
+                    yearFilters.appendChild(checkbox);
+                    yearFilters.appendChild(label);
+                });
+
+                const roundFilters = document.getElementById("roundFilters");
+                rounds.forEach(round => {
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.className = "round-checkbox";
+                    checkbox.value = round;
+                    checkbox.onclick = createHeatMap;
+
+                    const label = document.createElement("label");
+                    label.innerText = round;
+                    roundFilters.appendChild(checkbox);
+                    roundFilters.appendChild(label);
+                });
+            } catch (error) {
+                console.error("Error populating year and round checkboxes: ", error);
+            }
+        }
+
+        populateYearAndRoundCheckboxes();
+        createHeatMap();
+    </script>
+</body>
+</html>
