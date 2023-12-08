@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        .label {
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<script>
+    d3.csv("marchmadnessprocessed.csv").then(function(data) {
+
+        const selectedYear = 2010;
+
+        const filteredData = data.filter(d => +d.Year === selectedYear && d.Team1 && d.Team2);
+
+
+        filteredData.forEach(function(d) {
+            d.Score1 = +d.Score1;
+            d.Score2 = +d.Score2;
+            d.WinningMargin = Math.abs(d.Score1 - d.Score2); // winning margin
+            d.Round = +d.Round;
+        });
+
+
+        var margin = {top: 40, right: 20, bottom: 60, left: 60};
+        var width = 800 - margin.left - margin.right;
+        var height = 400 - margin.top - margin.bottom;
+
+
+        var svg = d3.select("body")
+                    .append("svg")
+                    .attr("width", width + margin.left + margin.right)
+                    .attr("height", height + margin.top + margin.bottom)
+                    .append("g")
+                    .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+
+        var xScale = d3.scaleLinear()
+                       .domain([1, d3.max(filteredData, function(d) { return d.Round; })])
+                       .range([0, width]);
+
+        var yScale = d3.scaleLinear()
+                       .domain([0, d3.max(filteredData, function(d) { return d.WinningMargin; })])
+                       .range([height, 0]);
+
+
+        var xAxis = d3.axisBottom(xScale);
+        var yAxis = d3.axisLeft(yScale);
+
+
+        svg.append("g")
+            .attr("transform", "translate(0," + height + ")")
+            .call(xAxis)
+            .append("text")
+            .attr("class", "label")
+            .attr("x", width)
+            .attr("y", -6)
+            .style("text-anchor", "end")
+            .text("Round");
+
+        svg.append("g")
+            .call(yAxis)
+            .append("text")
+            .attr("class", "label")
+            .attr("transform", "rotate(-90)")
+            .attr("y", 6)
+            .attr("dy", ".71em")
+            .style("text-anchor", "end")
+            .text("Winning Margin");
+
+        var tooltip = d3.select("body")
+                        .append("div")
+                        .attr("class", "tooltip")
+                        .style("opacity", 0);
+
+
+        svg.selectAll("text")
+            .data(filteredData)
+            .enter().append("text")
+            .attr("x", function (d) { return xScale(d.Round); })
+            .attr("y", function (d) { return yScale(d.WinningMargin); })
+            .attr("text-anchor", "middle")
+            .attr("alignment-baseline", "middle")
+            .style("font-size", "13px") 
+            .text("🏀")
+            .on("mouseover", function (d) {
+                console.log("Teams: " + d.Team1 + " vs " + d.Team2);
+
+                var [x, y] = d3.pointer(this); 
+
+                tooltip.transition()
+                    .duration(200)
+                    .style("opacity", 0.9);
+                tooltip.html("Teams: " + d.Team1 + " vs " + d.Team2)
+                    .style("left", (x + 5) + "px")
+                    .style("top", (y - 28) + "px");
+            })
+            .on("mouseout", function (d) {
+                
+                tooltip.transition()
+                    .duration(500)
+                    .style("opacity", 0);
+            });
+
+
+        svg.append("text")
+            .attr("x", width / 2)
+            .attr("y", -margin.top / 2)
+            .attr("text-anchor", "middle")
+            .attr("class", "label")
+            .style("font-size", "18px")
+            .text("Winning Margin and Rounds" + selectedYear + ")");
+            
+
+        svg.append("text")
+            .attr("x", width / 2)
+            .attr("y", height + margin.bottom - 10)
+            .attr("text-anchor", "middle")
+            .attr("class", "label")
+            .text("Round");
+
+        svg.append("text")
+            .attr("transform", "rotate(-90)")
+            .attr("x", -height / 2)
+            .attr("y", -margin.left + 15)
+            .attr("text-anchor", "middle")
+            .attr("class", "label")
+            .text("Winning Margin");
+
+    });
+</script>
+
+</body>
+</html>
