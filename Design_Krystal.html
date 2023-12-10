@@ -95,11 +95,11 @@
                 left: 50%;
                 transform: translate(-50%, -50%);
                 padding: 10px;
-                background-color: white;
-                border: 2px solid #f39c12;
+                background-color: #ebce9e;
+                border: 2px solid #4476a5;
                 border-radius: 10px;
                 text-align: center;
-                color: #1e272e; 
+                color: #29475e;  
             }
         </style>
     </head>
@@ -335,16 +335,16 @@
 
       function startBasketballRain() {
         const basketballContainer = document.createElement("div");
-        basketballContainer.style.position = "fixed";
-        basketballContainer.style.top = "0";
-        basketballContainer.style.left = "0";
-        basketballContainer.style.width = "100%";
-        basketballContainer.style.height = "100%";
-        basketballContainer.style.pointerEvents = "none";
-        document.body.appendChild(basketballContainer);
+            basketballContainer.style.position = "fixed";
+            basketballContainer.style.top = "0";
+            basketballContainer.style.left = "0";
+            basketballContainer.style.width = "100%";
+            basketballContainer.style.height = "100%";
+            basketballContainer.style.pointerEvents = "none";
+            document.body.appendChild(basketballContainer);
 
         
-        for (let i = 0; i < 300; i++) {
+        for (let i = 0; i < 200; i++) {
             const basketball = document.createElement("div");
             basketball.innerHTML = "🏀";
             basketball.style.fontSize = "30px";
@@ -365,14 +365,14 @@
     setTimeout(() => {
         const summaryBox = document.getElementById("summaryBox");
         const summaryText = document.getElementById("summaryText");
-        const summary = "Our project is about...";
+        const summary = "Our project is about exploring March Madness tournament data from 1985 to 2019. Our visualizations show trends based on seeding, when more upsets occurred and winning margins.";
         summaryText.innerText = summary;
         summaryBox.style.display = "block";
 
         setTimeout(() => {
             summaryBox.style.display = "none";
-        }, 5000);
-    }, 4500);
+        }, 6300);
+    }, 4000);
 }
 </script>
   </script>
