@@ -68,13 +68,47 @@
                 margin-right: 4px;
             }
             @keyframes fallingAnimation {
-                from {
+                /* from {
                     transform: translateY(-100vh);
-                }
-                to {
-                    transform: translateY(100vh);
-                }
-                }
+                } */
+    0% {
+        transform: translateY(-100vh);
+        /* opacity: 1; */
+    }
+    10% {
+        transform: translateY(calc(var(--initial-starting-position) - 10px));
+    }
+    20% {
+        transform: translateY(calc(var(--initial-starting-position) - 550px));
+    }
+    30% {
+        transform: translateY(calc(var(--initial-starting-position) - 10px));
+    }
+    40% {
+        transform: translateY(calc(var(--initial-starting-position) - 320px));
+    }
+    50% {
+        transform: translateY(calc(var(--initial-starting-position) - 10px));
+    }
+    60% {
+        transform: translateY(calc(var(--initial-starting-position) - 100px));
+    }
+    70% {
+        transform: translateY(calc(var(--initial-starting-position) - 10px));
+    }
+    80% {
+        transform: translateY(calc(var(--initial-starting-position) - 85px));
+    }
+    90% {
+        transform: translateY(calc(var(--initial-starting-position) - 10px));
+        /* opacity: 1; */
+    }
+    100% {
+        transform: translateY(calc(var(--initial-starting-position) - 5px));
+        opacity: 0;
+    }
+}
+
             button#startButton {
                     background-color: #f39c12; 
                     color: #fff; 
@@ -169,6 +203,7 @@
         <script>
           let selectedYears = [];
           let selectedRounds = [];
+          let basketballContainer;
       
           const scatterplotMargin = { top: 30, right: 30, bottom: 30, left: 30 },
               scatterplotWidth = 550 - scatterplotMargin.left - scatterplotMargin.right,
@@ -472,34 +507,44 @@ function selectAll(filterType) {
       populateYearAndRoundCheckboxes();
       updateVisualizations();
 
-      function startBasketballRain() {
-        const basketballContainer = document.createElement("div");
-        basketballContainer.style.position = "fixed";
-        basketballContainer.style.top = "0";
-        basketballContainer.style.left = "0";
-        basketballContainer.style.width = "100%";
-        basketballContainer.style.height = "100%";
-        basketballContainer.style.pointerEvents = "none";
-        document.body.appendChild(basketballContainer);
+      const initialStartingPosition = window.innerHeight;
 
-        
-        for (let i = 0; i < 300; i++) {
-            const basketball = document.createElement("div");
-            basketball.innerHTML = "🏀";
-            basketball.style.fontSize = "30px";
-            basketball.style.position = "absolute";
-            basketball.style.left = Math.random() * window.innerWidth + "px";
 
-    
-            const animationDuration = Math.random() * 4 + 2; 
-            basketball.style.animation = `fallingAnimation ${animationDuration}s linear`;
+basketballContainer.style.setProperty("--initial-starting-position", initialStartingPosition + "px");
 
-            basketballContainer.appendChild(basketball);
+function startBasketballRain() {
 
-            basketball.addEventListener("animationend", () => {
-                basketballContainer.removeChild(basketball);
-            });
-        }
+    basketballContainer = document.createElement("div");
+    basketballContainer.style.position = "fixed";
+    basketballContainer.style.top = "0";
+    basketballContainer.style.left = "0";
+    basketballContainer.style.width = "100%";
+    basketballContainer.style.height = "100%"; 
+    basketballContainer.style.pointerEvents = "none";
+    // basketballContainer.id = "basketballContainer";
+    document.body.appendChild(basketballContainer);
+
+    basketballContainer.style.setProperty("--initial-starting-position", window.innerHeight + "px");
+
+    for (let i = 0; i < 15; i++) {
+        const basketball = document.createElement("div");
+        basketball.innerHTML = "🏀";
+        basketball.style.fontSize = "30px";
+        basketball.style.position = "absolute";
+        basketball.style.left = Math.random() * window.innerWidth + "px";
+        basketball.style.top = "0";
+
+        const animationDuration = Math.random() * 4 + 2;
+        const animationDelay = Math.random() * 2;
+
+        basketball.style.animation = `fallingAnimation ${animationDuration}s cubic-bezier(0.25, 0.1, 0.25, 1) ${animationDelay}s forwards`;
+
+        basketballContainer.appendChild(basketball);
+
+        basketball.addEventListener("animationend", () => {
+            basketballContainer.removeChild(basketball);
+        });
+    }
 
     setTimeout(() => {
         const summaryBox = document.getElementById("summaryBox");
@@ -513,6 +558,7 @@ function selectAll(filterType) {
         }, 5000);
     }, 4500);
 }
+
 
 
 </script>
