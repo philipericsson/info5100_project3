@@ -114,6 +114,21 @@
     border-radius: 5px;
     padding: 5px;
 }
+.filter-buttons {
+    display: flex;
+    justify-content: center;  
+    gap: 10px;
+    /* margin-top: 0px; */
+    background-color: rgba(255, 255, 255, 0.8); 
+    padding: 10px; 
+    border-radius: 20px; 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.filter-buttons button {
+            width: auto;
+            padding: 8px 15px;
+            margin-right: 5px;
+        }
             
             
         </style>
@@ -127,12 +142,20 @@
                 <label for="yearFilters">Year:</label>
                 <div id="yearFilters"></div>
             </div>
+            <div class="filter-buttons">
+                <button onclick="selectAll('year')">Select All Years</button>
+                <button onclick="clearAll('year')">Clear All Years</button>
+            </div>
+    
             <div class="filter">
                 <label for="roundFilters">Round:</label>
                 <div id="roundFilters"></div>
             </div>
+            <div class="filter-buttons">
+                <button onclick="selectAll('round')">Select All Rounds</button>
+                <button onclick="clearAll('round')">Clear All Rounds</button>
+            </div>
         </div>
-    
         <div id="content">
             <div id="scatterplot"></div>
             <div id="heatmap"></div>
@@ -141,12 +164,7 @@
         <div id="summaryBox">
             <p id="summaryText"></p>
         </div>
-        
 
-        
-
-
-    
 
         <script>
           let selectedYears = [];
@@ -374,6 +392,19 @@
         .style("fill", "#f39c12")
         .text("Heatmap of Upset Occurrence");
 }
+
+function selectAll(filterType) {
+            const checkboxes = document.querySelectorAll(`.${filterType}-checkbox`);
+            checkboxes.forEach(checkbox => (checkbox.checked = true));
+            handleFilterCheckboxClick();
+        }
+
+        function clearAll(filterType) {
+            const checkboxes = document.querySelectorAll(`.${filterType}-checkbox`);
+            checkboxes.forEach(checkbox => (checkbox.checked = false));
+            handleFilterCheckboxClick();
+        }
+
 
 
       function handleFilterCheckboxClick() {
